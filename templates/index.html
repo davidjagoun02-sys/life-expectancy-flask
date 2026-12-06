@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Estimation pédagogique de l'espérance de vie à partir d'indicateurs de santé.">
+    <title>Estimation de l’espérance de vie</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="card">
+        <h1>Espérance de vie</h1>
+        <p>Choisissez un pays et renseignez les indicateurs pour estimer l’espérance de vie en années.</p>
+
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if prediction is not none %}
+            <p class="result" aria-live="polite">
+                Prédiction : <strong>{{ "%.2f"|format(prediction) }} ans</strong>
+            </p>
+        {% endif %}
+
+        <form method="post">
+            <div class="grid">
+                <label for="Country">Pays
+                    <select id="Country" name="Country" required>
+                        {% for country in countries %}
+                            <option value="{{ country }}" {% if values.get('Country') == country %}selected{% endif %}>
+                                {{ country }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label for="Status">Statut
+                    <select id="Status" name="Status" required>
+                        {% for status in statuses %}
+                            <option value="{{ status }}" {% if values.get('Status') == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% for field in fields %}
+                    <label for="{{ field.name }}">{{ field.label }}
+                        <input id="{{ field.name }}" name="{{ field.name }}" type="number" step="any"
+                               required value="{{ values.get(field.name, '') }}">
+                    </label>
+                {% endfor %}
+            </div>
+            <button type="submit">Estimer</button>
+        </form>
+
+        <p class="source">
+            Estimation issue d’un modèle Random Forest, à titre informatif.
+            Source des données :
+            <a href="https://github.com/datasciencescoop/Data-Visualization" target="_blank" rel="noopener">
+                Life Expectancy Data
+            </a>.
+        </p>
+    </main>
+</body>
+</html>
