@@ -61,7 +61,7 @@ def train_model():
                     n_estimators=300,
                     max_depth=20,
                     random_state=42,
-                    n_jobs=-1,
+                    n_jobs=1,
                 ),
             ),
         ]
